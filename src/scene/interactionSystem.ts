@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 const BURST_SLOTS = 9;
-const PARTICLES_PER_BURST = 380;
+const PARTICLES_PER_BURST = 320;
 const TOTAL_BURST_PARTICLES = BURST_SLOTS * PARTICLES_PER_BURST;
 
 interface HaloRing {
@@ -11,10 +11,6 @@ interface HaloRing {
   active: boolean;
 }
 
-/**
- * Tap / Click interactive 3D particle starburst fireworks + expanding luminous halo rings.
- * Uses a GPU ring buffer so spawning 380-particle festive starbursts costs virtually zero frame time!
- */
 export class InteractionSystem {
   public readonly group = new THREE.Group();
 
@@ -25,16 +21,16 @@ export class InteractionSystem {
   private originAttr: THREE.BufferAttribute;
   private velAttr: THREE.BufferAttribute;
   private colorAttr: THREE.BufferAttribute;
-  private metaAttr: THREE.BufferAttribute; // x: birthTime, y: lifetime, z: size, w: phase
+  private metaAttr: THREE.BufferAttribute;
 
   private haloRings: HaloRing[] = [];
   private nextHalo = 0;
 
   private readonly festivePalettes: THREE.Color[][] = [
-    [new THREE.Color('#fff5c0'), new THREE.Color('#ffbe3b'), new THREE.Color('#ff3e6c')],
-    [new THREE.Color('#e8fbff'), new THREE.Color('#5be0ff'), new THREE.Color('#a78bfa')],
-    [new THREE.Color('#fff8d6'), new THREE.Color('#ff85c0'), new THREE.Color('#ffd35c')],
-    [new THREE.Color('#e2fff5'), new THREE.Color('#34f5b5'), new THREE.Color('#ffd970')]
+    [new THREE.Color('#ffe89e'), new THREE.Color('#ffae2b'), new THREE.Color('#ff2f5e')],
+    [new THREE.Color('#d9f6ff'), new THREE.Color('#47d7ff'), new THREE.Color('#9f7aea')],
+    [new THREE.Color('#fff0bd'), new THREE.Color('#ff6eb4'), new THREE.Color('#ffc947')],
+    [new THREE.Color('#d2ffef'), new THREE.Color('#2ce8a2'), new THREE.Color('#ffd05c')]
   ];
 
   constructor() {
@@ -44,11 +40,10 @@ export class InteractionSystem {
     const colors = new Float32Array(TOTAL_BURST_PARTICLES * 3);
     const metas = new Float32Array(TOTAL_BURST_PARTICLES * 4);
 
-    // Initialize birthTime far in the past so particles are hidden until tapped
     for (let i = 0; i < TOTAL_BURST_PARTICLES; i++) {
       metas[i * 4] = -100;
       metas[i * 4 + 1] = 1.6;
-      metas[i * 4 + 2] = 3.0;
+      metas[i * 4 + 2] = 2.2;
       metas[i * 4 + 3] = Math.random() * Math.PI * 2;
     }
 
@@ -76,7 +71,7 @@ export class InteractionSystem {
         attribute vec3 aOrigin;
         attribute vec3 aVel;
         attribute vec3 aColor;
-        attribute vec4 aMeta; // x: birth, y: lifetime, z: size, w: phase
+        attribute vec4 aMeta;
 
         uniform float uTime;
         uniform float uPixelRatio;
@@ -97,25 +92,23 @@ export class InteractionSystem {
           }
 
           float t = age / life;
-          // Exponential air drag + gentle festive gravity arc
           float drag = (1.0 - exp(-age * 2.1)) / 2.1;
           vec3 pos = aOrigin + aVel * drag + vec3(0.0, -1.65 * age * age * 0.5, 0.0);
 
-          // Graceful swirl shimmer as particles drift down
           pos.x += sin(age * 6.0 + aMeta.w) * 0.08 * t;
           pos.z += cos(age * 5.5 + aMeta.w) * 0.08 * t;
 
-          float flash = exp(-age * 4.5);
+          float flash = exp(-age * 4.8);
           float twinkle = 0.45 + 0.55 * sin(uTime * 14.0 + aMeta.w * 10.0);
           float fadeOut = pow(max(0.0, 1.0 - t), 1.65);
 
-          vColor = mix(aColor, vec3(1.0, 0.99, 0.93), flash * 0.75) * (1.25 + flash * 1.1);
-          vAlpha = fadeOut * (0.55 + 0.45 * twinkle);
-          vSpark = 0.4 + 0.6 * twinkle;
+          vColor = mix(aColor, vec3(1.0, 0.98, 0.90), flash * 0.55) * (0.95 + flash * 0.65);
+          vAlpha = fadeOut * (0.35 + 0.40 * twinkle);
+          vSpark = 0.35 + 0.55 * twinkle;
 
           vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-          float sz = aMeta.z * (0.65 + (1.0 - t) * 0.85 + flash * 0.6);
-          gl_PointSize = sz * uPixelRatio * (54.0 / max(-mvPos.z, 1.0));
+          float sz = aMeta.z * (0.65 + (1.0 - t) * 0.7 + flash * 0.4);
+          gl_PointSize = sz * uPixelRatio * (34.0 / max(-mvPos.z, 1.0));
           gl_Position = projectionMatrix * mvPos;
         }
       `,
@@ -129,11 +122,12 @@ export class InteractionSystem {
           vec2 uv = gl_PointCoord - 0.5;
           float d = length(uv);
           if (d > 0.5) discard;
+          float edge = smoothstep(0.5, 0.32, d);
 
-          float core = exp(-d * d * 28.0);
-          float crossRay = (exp(-abs(uv.x) * 26.0) * exp(-abs(uv.y) * 5.0)
-                          + exp(-abs(uv.y) * 26.0) * exp(-abs(uv.x) * 5.0)) * vSpark * 0.75;
-          gl_FragColor = vec4(vColor, clamp(core + crossRay, 0.0, 1.0) * vAlpha);
+          float core = exp(-d * d * 30.0);
+          float crossRay = (exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 5.5)
+                          + exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 5.5)) * vSpark * 0.65;
+          gl_FragColor = vec4(vColor, clamp(core + crossRay, 0.0, 1.0) * edge * vAlpha);
         }
       `
     });
@@ -142,7 +136,6 @@ export class InteractionSystem {
     points.frustumCulled = false;
     this.group.add(points);
 
-    // 4 reusable expanding 3D luminous halo shockwave rings
     const ringGeo = new THREE.PlaneGeometry(1, 1);
     for (let i = 0; i < 4; i++) {
       const mat = new THREE.ShaderMaterial({
@@ -152,7 +145,7 @@ export class InteractionSystem {
         side: THREE.DoubleSide,
         uniforms: {
           uProgress: { value: 1.0 },
-          uColor: { value: new THREE.Color('#ffe28a') }
+          uColor: { value: new THREE.Color('#ffd970') }
         },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
@@ -172,9 +165,9 @@ export class InteractionSystem {
             float targetR = mix(0.08, 0.92, pow(max(0.0, uProgress), 0.65));
             float dr = r - targetR;
             float ring = exp(-(dr * dr) * 95.0);
-            float innerGlow = exp(-r * r * 14.0) * (1.0 - uProgress) * 0.85;
+            float innerGlow = exp(-r * r * 14.0) * (1.0 - uProgress) * 0.45;
             float fade = pow(max(0.0, 1.0 - uProgress), 1.5);
-            gl_FragColor = vec4(uColor * 1.6, (ring + innerGlow) * fade);
+            gl_FragColor = vec4(uColor * 1.15, (ring + innerGlow) * fade * 0.72);
           }
         `
       });
@@ -201,12 +194,11 @@ export class InteractionSystem {
     for (let i = 0; i < PARTICLES_PER_BURST; i++) {
       const idx = baseIdx + i;
 
-      // Spherical starburst + golden ring equator accent
-      const isRing = i < 75;
+      const isRing = i < 65;
       let vx: number, vy: number, vz: number;
       if (isRing) {
-        const ang = (i / 75) * Math.PI * 2 + Math.random() * 0.06;
-        const spd = 4.2 + Math.random() * 1.4;
+        const ang = (i / 65) * Math.PI * 2 + Math.random() * 0.06;
+        const spd = 4.0 + Math.random() * 1.4;
         vx = Math.cos(ang) * spd;
         vy = (Math.random() - 0.3) * 0.9 + 0.6;
         vz = Math.sin(ang) * spd;
@@ -215,9 +207,9 @@ export class InteractionSystem {
         const v = Math.random();
         const theta = u * Math.PI * 2;
         const phi = Math.acos(2 * v - 1);
-        const spd = 1.6 + Math.pow(Math.random(), 0.6) * 5.8;
+        const spd = 1.6 + Math.pow(Math.random(), 0.6) * 5.6;
         vx = Math.sin(phi) * Math.cos(theta) * spd;
-        vy = Math.cos(phi) * spd + 1.1; // Slight upward festive bloom
+        vy = Math.cos(phi) * spd + 1.0;
         vz = Math.sin(phi) * Math.sin(theta) * spd;
       }
 
@@ -235,8 +227,8 @@ export class InteractionSystem {
       cols[idx * 3 + 2] = c.b;
 
       metas[idx * 4] = elapsed;
-      metas[idx * 4 + 1] = 1.25 + Math.random() * 1.1; // lifetime
-      metas[idx * 4 + 2] = isRing ? 4.4 + Math.random() * 2.2 : 2.6 + Math.random() * 3.4;
+      metas[idx * 4 + 1] = 1.25 + Math.random() * 1.05;
+      metas[idx * 4 + 2] = isRing ? 2.8 + Math.random() * 1.5 : 1.9 + Math.random() * 2.2;
       metas[idx * 4 + 3] = Math.random() * Math.PI * 2;
     }
 
@@ -245,12 +237,11 @@ export class InteractionSystem {
     this.colorAttr.needsUpdate = true;
     this.metaAttr.needsUpdate = true;
 
-    // Trigger billboarded shockwave halo ring facing the camera
     const halo = this.haloRings[this.nextHalo];
     this.nextHalo = (this.nextHalo + 1) % this.haloRings.length;
     halo.mesh.position.copy(worldPoint);
     halo.mesh.lookAt(cameraPos);
-    halo.mesh.scale.set(4.4, 4.4, 1);
+    halo.mesh.scale.set(4.0, 4.0, 1);
     halo.mesh.visible = true;
     halo.birthTime = elapsed;
     halo.active = true;

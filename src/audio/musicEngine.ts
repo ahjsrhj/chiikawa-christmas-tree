@@ -8,15 +8,10 @@ export interface TrackInfo {
 }
 
 interface NoteEvent {
-  /** Beat offset from loop start */
   beat: number;
-  /** Duration in beats */
   dur: number;
-  /** MIDI note number (60 = C4) */
   midi: number;
-  /** Voice type */
   voice: 'celesta' | 'pad' | 'harp';
-  /** Velocity 0..1 */
   vel: number;
 }
 
@@ -29,12 +24,9 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Helper to build rich arranged tracks cleanly
 function buildWeWishYou(): SongData {
-  // Key of G major (3/4 waltz)
   const melody: [number, number, number][] = [
-    // [beat, dur, midi]
-    [0, 1, 62], // D4
+    [0, 1, 62],
     [1, 1, 67], [2, 0.5, 67], [2.5, 0.5, 69], [3, 0.5, 67], [3.5, 0.5, 66],
     [4, 1, 64], [5, 1, 64], [6, 1, 64],
     [7, 1, 69], [8, 0.5, 69], [8.5, 0.5, 71], [9, 0.5, 69], [9.5, 0.5, 67],
@@ -42,7 +34,6 @@ function buildWeWishYou(): SongData {
     [13, 1, 71], [14, 0.5, 71], [14.5, 0.5, 72], [15, 0.5, 71], [15.5, 0.5, 69],
     [16, 1, 67], [17, 1, 64], [18, 0.5, 62], [18.5, 0.5, 62],
     [19, 1, 64], [20, 1, 69], [21, 1, 66], [22, 2.5, 67],
-    // Good tidings bridge
     [25, 1, 62], [26, 1, 67], [27, 1, 67], [28, 1, 67], [29, 2, 66],
     [31, 1, 66], [32, 1, 67], [33, 1, 66], [34, 1, 64], [35, 2, 62],
     [37, 1, 69], [38, 1, 71], [39, 1, 69], [40, 1, 67], [41, 1, 74], [42, 1, 62],
@@ -50,22 +41,10 @@ function buildWeWishYou(): SongData {
   ];
 
   const chords: [number, number, number[]][] = [
-    [1, 3, [55, 59, 62]],  // G
-    [4, 3, [48, 55, 60]],  // C
-    [7, 3, [57, 60, 64]],  // Am
-    [10, 3, [50, 54, 57]], // D
-    [13, 3, [47, 54, 59]], // Bm
-    [16, 3, [52, 55, 59]], // Em
-    [19, 3, [48, 52, 57]], // C/D
-    [22, 3, [55, 59, 62]], // G
-    [26, 3, [55, 59, 62]], // G
-    [29, 3, [50, 54, 57]], // D
-    [32, 3, [52, 55, 59]], // Em
-    [35, 3, [50, 54, 57]], // D
-    [38, 3, [55, 59, 62]], // G
-    [41, 3, [50, 54, 57]], // D
-    [44, 3, [48, 54, 57]], // C-D7
-    [47, 3, [55, 59, 62]]  // G
+    [1, 3, [55, 59, 62]], [4, 3, [48, 55, 60]], [7, 3, [57, 60, 64]], [10, 3, [50, 54, 57]],
+    [13, 3, [47, 54, 59]], [16, 3, [52, 55, 59]], [19, 3, [48, 52, 57]], [22, 3, [55, 59, 62]],
+    [26, 3, [55, 59, 62]], [29, 3, [50, 54, 57]], [32, 3, [52, 55, 59]], [35, 3, [50, 54, 57]],
+    [38, 3, [55, 59, 62]], [41, 3, [50, 54, 57]], [44, 3, [48, 54, 57]], [47, 3, [55, 59, 62]]
   ];
 
   const notes: NoteEvent[] = [];
@@ -77,7 +56,6 @@ function buildWeWishYou(): SongData {
     for (const m of chord) {
       notes.push({ beat: b, dur: d, midi: m, voice: 'pad', vel: 0.24 });
     }
-    // Gentle waltz harp bass arpeggio
     notes.push({ beat: b, dur: 1.2, midi: chord[0] - 12, voice: 'harp', vel: 0.52 });
     notes.push({ beat: b + 1, dur: 0.9, midi: chord[1], voice: 'harp', vel: 0.34 });
     notes.push({ beat: b + 2, dur: 0.9, midi: chord[2], voice: 'harp', vel: 0.34 });
@@ -94,7 +72,6 @@ function buildWeWishYou(): SongData {
 }
 
 function buildSilentNight(): SongData {
-  // Key of C major (6/8 lullaby)
   const melody: [number, number, number][] = [
     [0, 1.5, 67], [1.5, 0.5, 69], [2, 1, 67], [3, 3, 64],
     [6, 1.5, 67], [7.5, 0.5, 69], [8, 1, 67], [9, 3, 64],
@@ -111,19 +88,10 @@ function buildSilentNight(): SongData {
   ];
 
   const chords: [number, number, number[]][] = [
-    [0, 6, [48, 55, 60]],  // C
-    [6, 6, [48, 55, 60]],  // C
-    [12, 6, [55, 59, 62]], // G
-    [18, 6, [48, 55, 60]], // C
-    [24, 6, [53, 57, 60]], // F
-    [30, 6, [48, 55, 60]], // C
-    [36, 6, [53, 57, 60]], // F
-    [42, 6, [48, 55, 60]], // C
-    [48, 6, [55, 59, 62]], // G7
-    [54, 6, [48, 55, 60]], // C
-    [60, 3, [48, 55, 60]], // C
-    [63, 3, [55, 59, 62]], // G7
-    [66, 6, [48, 55, 60]]  // C
+    [0, 6, [48, 55, 60]], [6, 6, [48, 55, 60]], [12, 6, [55, 59, 62]], [18, 6, [48, 55, 60]],
+    [24, 6, [53, 57, 60]], [30, 6, [48, 55, 60]], [36, 6, [53, 57, 60]], [42, 6, [48, 55, 60]],
+    [48, 6, [55, 59, 62]], [54, 6, [48, 55, 60]], [60, 3, [48, 55, 60]], [63, 3, [55, 59, 62]],
+    [66, 6, [48, 55, 60]]
   ];
 
   const notes: NoteEvent[] = [];
@@ -134,7 +102,6 @@ function buildSilentNight(): SongData {
     for (const m of chord) {
       notes.push({ beat: b, dur: d, midi: m, voice: 'pad', vel: 0.28 });
     }
-    // Dreamy rolling harp lullaby
     for (let step = 0; step < d; step += 1.5) {
       const idx = Math.floor(step / 1.5) % chord.length;
       notes.push({ beat: b + step, dur: 1.8, midi: chord[idx] + (idx === 0 ? -12 : 0), voice: 'harp', vel: 0.42 });
@@ -152,7 +119,6 @@ function buildSilentNight(): SongData {
 }
 
 function buildJingleBells(): SongData {
-  // Key of C major (4/4 festive)
   const melody: [number, number, number][] = [
     [0, 1, 64], [1, 1, 64], [2, 2, 64],
     [4, 1, 64], [5, 1, 64], [6, 2, 64],
@@ -162,7 +128,6 @@ function buildJingleBells(): SongData {
     [20, 1, 65], [21, 1, 64], [22, 1, 64], [23, 0.5, 64], [23.5, 0.5, 64],
     [24, 1, 64], [25, 1, 62], [26, 1, 62], [27, 1, 64],
     [28, 2, 62], [30, 2, 67],
-    // Repeat with joyful ending
     [32, 1, 64], [33, 1, 64], [34, 2, 64],
     [36, 1, 64], [37, 1, 64], [38, 2, 64],
     [40, 1, 64], [41, 1, 67], [42, 1.5, 60], [43.5, 0.5, 62],
@@ -188,7 +153,6 @@ function buildJingleBells(): SongData {
     for (const m of chord) {
       notes.push({ beat: b, dur: d, midi: m, voice: 'pad', vel: 0.22 });
     }
-    // Bouncy sleigh-ride harp accompaniment
     notes.push({ beat: b, dur: 0.8, midi: chord[0] - 12, voice: 'harp', vel: 0.54 });
     notes.push({ beat: b + 1, dur: 0.8, midi: chord[1], voice: 'harp', vel: 0.36 });
     notes.push({ beat: b + 2, dur: 0.8, midi: chord[2], voice: 'harp', vel: 0.44 });
@@ -206,21 +170,18 @@ function buildJingleBells(): SongData {
 }
 
 function buildCarolOfTheBells(): SongData {
-  // E minor hypnotic 3/4 crystalline chime ostinato
   const notes: NoteEvent[] = [];
   const totalBars = 16;
   const bassLine = [52, 52, 50, 50, 48, 48, 47, 47, 52, 50, 48, 47, 52, 50, 48, 47];
 
   for (let bar = 0; bar < totalBars; bar++) {
     const b = bar * 3;
-    // Iconic 4-note motif: G - F# - G - E
     const octShift = bar >= 8 && bar < 12 ? 12 : 0;
     notes.push({ beat: b + 0.0, dur: 0.9, midi: 67 + octShift, voice: 'celesta', vel: 0.78 });
     notes.push({ beat: b + 1.0, dur: 0.45, midi: 66 + octShift, voice: 'celesta', vel: 0.62 });
     notes.push({ beat: b + 1.5, dur: 0.45, midi: 67 + octShift, voice: 'celesta', vel: 0.70 });
     notes.push({ beat: b + 2.0, dur: 0.9, midi: 64 + octShift, voice: 'celesta', vel: 0.65 });
 
-    // Counter-melody bell accents on upper register
     if (bar >= 4 && bar < 8) {
       const highNotes = [71, 71, 69, 69];
       notes.push({ beat: b, dur: 2.8, midi: highNotes[bar - 4] + 12, voice: 'celesta', vel: 0.55 });
@@ -229,7 +190,6 @@ function buildCarolOfTheBells(): SongData {
       notes.push({ beat: b, dur: 2.8, midi: soar[bar - 8], voice: 'harp', vel: 0.58 });
     }
 
-    // Lush descending minor pad + resonant harp bass
     const bass = bassLine[bar];
     notes.push({ beat: b, dur: 3.0, midi: bass, voice: 'pad', vel: 0.28 });
     notes.push({ beat: b, dur: 3.0, midi: bass + 7, voice: 'pad', vel: 0.22 });
@@ -269,8 +229,6 @@ export class FestiveMusicEngine {
   private smoothEnergy = 0;
 
   private onChangeListeners: Array<() => void> = [];
-
-  // Pentatonic chime scale for delightful tap feedback (C major / G major luminous bells)
   private readonly chimeScale = [72, 74, 76, 79, 81, 84, 86, 88, 91];
   private lastChimeIdx = 0;
 
@@ -317,7 +275,6 @@ export class FestiveMusicEngine {
       this.analyser.smoothingTimeConstant = 0.82;
       this.freqBins = new Uint8Array(new ArrayBuffer(this.analyser.frequencyBinCount));
 
-      // Silky stereo cathedral hall reverb
       const convolver = this.ctx.createConvolver();
       convolver.buffer = this.createHallImpulse(this.ctx, 2.5, 2.8);
 
@@ -351,7 +308,6 @@ export class FestiveMusicEngine {
       for (let i = 0; i < len; i++) {
         const env = Math.pow(1 - i / len, decay);
         const white = (Math.random() * 2 - 1) * env;
-        // Soft lowpass smoothing so reverb tail feels warm and velvety
         lp = lp * 0.72 + white * 0.28;
         data[i] = lp * 0.75;
       }
@@ -377,14 +333,6 @@ export class FestiveMusicEngine {
       this.schedulerId = null;
     }
     this.emitChange();
-  }
-
-  public togglePlay(): void {
-    if (this.isPlaying) {
-      this.pause();
-    } else {
-      this.start();
-    }
   }
 
   public nextTrack(): void {
@@ -424,9 +372,7 @@ export class FestiveMusicEngine {
       const secPerBeat = 60 / track.bpm;
       const now = this.ctx.currentTime;
       const currentBeat = (now - this.loopStartTime) / secPerBeat;
-      const windowEndBeat = currentBeat + lookAheadSec / secPerBeat;
 
-      // Handle seamless looping
       if (currentBeat >= track.totalBeats) {
         this.loopStartTime += track.totalBeats * secPerBeat;
         this.lastScheduledBeat -= track.totalBeats;
@@ -446,13 +392,11 @@ export class FestiveMusicEngine {
     }, 55);
   }
 
-  /** Play a magical sparkling crystal bell chime when user taps the Christmas tree */
   public playTapChime(): void {
     const ctx = this.ensureContext();
     if (this.isMuted) return;
 
     const now = ctx.currentTime;
-    // Pick an ascending/sparkling harmonic interval from the pentatonic scale
     this.lastChimeIdx = (this.lastChimeIdx + 1 + Math.floor(Math.random() * 2)) % this.chimeScale.length;
     const baseMidi = this.chimeScale[this.lastChimeIdx];
     const sparkleMidi = this.chimeScale[(this.lastChimeIdx + 2) % this.chimeScale.length];
@@ -472,7 +416,6 @@ export class FestiveMusicEngine {
     const ctx = this.ctx;
 
     if (voice === 'celesta') {
-      // Crystal music box / celesta: pure sine + bell overtone shimmer
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
       const gain1 = ctx.createGain();
@@ -505,7 +448,6 @@ export class FestiveMusicEngine {
       osc1.stop(startTime + tail + 0.05);
       osc2.stop(startTime + tail * 0.45 + 0.05);
     } else if (voice === 'harp') {
-      // Warm plucked winter harp
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
@@ -531,7 +473,6 @@ export class FestiveMusicEngine {
       osc.start(startTime);
       osc.stop(startTime + tail + 0.05);
     } else {
-      // Silky detuned warm winter strings pad
       const oscA = ctx.createOscillator();
       const oscB = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
@@ -595,8 +536,7 @@ export class FestiveMusicEngine {
       this.smoothTreble += (rawTreble - this.smoothTreble) * 0.22;
       this.smoothEnergy += (rawEnergy - this.smoothEnergy) * 0.16;
     } else {
-      // Gentle ambient breathing fallback when paused so particles stay softly alive
-      const ambient = 0.08 + 0.05 * Math.sin(elapsed * 1.6);
+      const ambient = 0.06 + 0.04 * Math.sin(elapsed * 1.6);
       this.smoothBass += (ambient - this.smoothBass) * 0.08;
       this.smoothMid += (ambient * 0.8 - this.smoothMid) * 0.08;
       this.smoothTreble += (ambient * 0.7 - this.smoothTreble) * 0.08;

@@ -1,37 +1,31 @@
 import * as THREE from 'three';
 import { SceneTheme } from './themes';
 
-/**
- * GPU-driven 3D snowfall, winter blizzard, and sunlit diamond dust system (~5,800 particles).
- * Smoothly transitions between gentle starry flurries (Night), rich swirling snowfall (Snow),
- * and glittering sunlit diamond dust (Sunny) with zero per-frame CPU buffer uploads.
- */
 export class WeatherSystem {
   public readonly group = new THREE.Group();
   private material: THREE.ShaderMaterial;
 
   constructor(initialTheme: SceneTheme) {
-    const count = 5800;
+    const count = 5600;
     const positions = new Float32Array(count * 3);
-    const seedArr = new Float32Array(count * 4); // x: speed, y: swayAmp, z: phase, w: visibility threshold (0..1)
+    const seedArr = new Float32Array(count * 4);
     const sizeArr = new Float32Array(count);
 
-    const spreadXZ = 46;
-    const heightY = 26;
+    const spreadXZ = 52;
+    const heightY = 28;
 
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * spreadXZ;
       positions[i * 3 + 1] = Math.random() * heightY;
       positions[i * 3 + 2] = (Math.random() - 0.5) * spreadXZ;
 
-      seedArr[i * 4] = 0.65 + Math.random() * 1.15;     // fall speed multiplier
-      seedArr[i * 4 + 1] = 0.4 + Math.random() * 1.3;   // swirl amplitude
-      seedArr[i * 4 + 2] = Math.random() * Math.PI * 2; // random phase
-      seedArr[i * 4 + 3] = Math.random();               // density threshold for smooth mode fade
+      seedArr[i * 4] = 0.65 + Math.random() * 1.15;
+      seedArr[i * 4 + 1] = 0.4 + Math.random() * 1.3;
+      seedArr[i * 4 + 2] = Math.random() * Math.PI * 2;
+      seedArr[i * 4 + 3] = Math.random();
 
-      // Mix of delicate crisp ice flakes and occasional larger soft foreground bokeh flakes
-      const isBokeh = Math.random() > 0.88;
-      sizeArr[i] = isBokeh ? 5.2 + Math.random() * 4.5 : 1.9 + Math.random() * 3.0;
+      const isBokeh = Math.random() > 0.91;
+      sizeArr[i] = isBokeh ? 3.5 + Math.random() * 2.8 : 1.3 + Math.random() * 2.0;
     }
 
     const geo = new THREE.BufferGeometry();
@@ -78,9 +72,8 @@ export class WeatherSystem {
           float swayAmp = aSeed.y;
           float phase = aSeed.z;
 
-          // Seamless 3D toroidal wrapping in 46x26x46 volume
-          float boxH = 26.0;
-          float boxW = 46.0;
+          float boxH = 28.0;
+          float boxW = 52.0;
 
           float y = mod(position.y - uTime * fallSpeed, boxH);
           float driftX = uTime * (0.45 + uWind * 1.35) + sin(uTime * 0.7 + phase + y * 0.25) * swayAmp;
@@ -90,21 +83,17 @@ export class WeatherSystem {
           float z = mod(position.z + driftZ + boxW * 0.5, boxW) - boxW * 0.5;
 
           vec3 pos = vec3(x, y - 0.5, z);
-
-          // Fade smoothly near top and bottom of volume
           float edgeFade = smoothstep(0.0, 1.8, y) * smoothstep(boxH, boxH - 2.6, y);
 
-          // Sunlit diamond dust glints dramatically in Sunny mode
           float glint = pow(max(0.0, 0.5 + 0.5 * sin(uTime * (4.2 + aSeed.x * 3.0) + phase * 11.0)), 4.0);
-          vSparkle = mix(0.25, 1.0, glint * uSparkle);
+          vSparkle = mix(0.22, 1.0, glint * uSparkle);
           vRot = uTime * (0.6 + aSeed.x * 0.8) + phase;
-          vIsBokeh = step(5.0, aSize);
-          vAlpha = vis * edgeFade * mix(0.75, 0.95, glint * uDayMix);
+          vIsBokeh = step(3.4, aSize);
+          vAlpha = vis * edgeFade * mix(0.48, 0.70, glint * uDayMix);
 
           vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-          // Slightly smaller crystalline dust in Sunny mode, lush flakes in Snow mode
           float modeScale = mix(1.0, 0.72, uDayMix);
-          gl_PointSize = aSize * modeScale * uPixelRatio * (46.0 / max(-mvPos.z, 1.0));
+          gl_PointSize = aSize * modeScale * uPixelRatio * (34.0 / max(-mvPos.z, 1.0));
           gl_Position = projectionMatrix * mvPos;
         }
       `,
@@ -122,26 +111,25 @@ export class WeatherSystem {
           vec2 uv = gl_PointCoord - 0.5;
           float d = length(uv);
           if (d > 0.5) discard;
+          float edge = smoothstep(0.5, 0.34, d);
 
           if (vIsBokeh > 0.5) {
-            // Soft out-of-focus foreground snow bokeh circle
-            float bokeh = smoothstep(0.5, 0.14, d);
+            float bokeh = smoothstep(0.48, 0.14, d);
             float dr = d - 0.34;
-            float rim = exp(-(dr * dr) * 60.0) * 0.25;
-            gl_FragColor = vec4(uColor * (0.9 + vSparkle * 0.4), (bokeh * 0.36 + rim) * vAlpha);
+            float rim = exp(-(dr * dr) * 60.0) * 0.20;
+            gl_FragColor = vec4(uColor * (0.75 + vSparkle * 0.28), (bokeh * 0.26 + rim) * edge * vAlpha);
           } else {
-            // Rotating 6-point crystalline snowflake / sunlit diamond sparkle
             float c = cos(vRot);
             float s = sin(vRot);
             vec2 ruv = mat2(c, -s, s, c) * uv;
 
-            float core = exp(-d * d * 24.0);
+            float core = exp(-d * d * 26.0);
             float ang = atan(ruv.y, ruv.x);
             float hexArms = pow(abs(cos(ang * 3.0)), 6.0) * exp(-d * 6.5);
-            float shape = core + hexArms * 0.75;
+            float shape = (core + hexArms * 0.70) * edge;
 
-            vec3 col = mix(uColor, vec3(1.0, 0.99, 0.92), vSparkle * 0.55);
-            float intensity = mix(1.05, 1.35, vSparkle);
+            vec3 col = mix(uColor, vec3(1.0, 0.99, 0.92), vSparkle * 0.42);
+            float intensity = mix(0.80, 1.08, vSparkle);
             gl_FragColor = vec4(col * intensity, clamp(shape, 0.0, 1.0) * vAlpha);
           }
         }

@@ -45,14 +45,12 @@ class ChristmasApp {
   private clock = new THREE.Clock();
   private elapsed = 0;
 
-  // Tap vs Drag disambiguation
   private pointerDownPos = { x: 0, y: 0, time: 0 };
   private isPointerDown = false;
   private hasInteracted = false;
   private userManuallyPaused = false;
   private autoRotateResumeTimer: number | null = null;
 
-  // DOM references
   private sceneSlider!: HTMLElement;
   private sceneButtons!: NodeListOf<HTMLButtonElement>;
   private sceneBadgeLabel!: HTMLElement;
@@ -75,7 +73,6 @@ class ChristmasApp {
     const height = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // 1. WebGL Renderer (high performance + smooth tone mapping for HDR bloom)
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       powerPreference: 'high-performance',
@@ -87,24 +84,21 @@ class ChristmasApp {
     this.renderer.toneMappingExposure = this.liveTheme.exposure;
     this.container.appendChild(this.renderer.domElement);
 
-    // 2. Scene & Atmospheric Fog
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2(this.liveTheme.fogColor.getHex(), this.liveTheme.fogDensity);
 
-    // 3. Camera framed for both Landscape & Portrait tablets
-    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 220);
+    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 240);
     this.applyResponsiveCamera(width, height, true);
 
-    // 4. Touch-optimized smooth inertia OrbitControls
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.target.set(0, 5.1, 0);
+    this.controls.target.set(0, 4.9, 0);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.055;
     this.controls.enablePan = false;
     this.controls.enableZoom = true;
     this.controls.rotateSpeed = 0.72;
-    this.controls.minDistance = 9.5;
-    this.controls.maxDistance = 26.5;
+    this.controls.minDistance = 12.0;
+    this.controls.maxDistance = 40.0;
     this.controls.minPolarAngle = Math.PI * 0.20;
     this.controls.maxPolarAngle = Math.PI * 0.54;
     this.controls.autoRotate = true;
@@ -123,13 +117,11 @@ class ChristmasApp {
       if (this.autoRotateResumeTimer !== null) {
         window.clearTimeout(this.autoRotateResumeTimer);
       }
-      // Gently resume majestic slow rotation after 3.2s of stillness
       this.autoRotateResumeTimer = window.setTimeout(() => {
         this.controls.autoRotate = true;
       }, 3200);
     });
 
-    // 5. Post-Processing Pipeline (UnrealBloomPass for dazzling luminous particles!)
     this.composer = new EffectComposer(this.renderer);
     this.composer.setPixelRatio(dpr);
     this.composer.setSize(width, height);
@@ -144,7 +136,6 @@ class ChristmasApp {
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
-    // 6. Build All Particle & Atmosphere Systems
     this.skySystem = new SkySystem(this.liveTheme);
     this.tree = new ChristmasTree(this.liveTheme);
     this.groundSystem = new GroundSystem(this.liveTheme);
@@ -158,15 +149,9 @@ class ChristmasApp {
     this.scene.add(this.weatherSystem.group);
     this.scene.add(this.interactionSystem.group);
 
-    // 7. Wire up UI & Canvas Interactions
     this.initUI();
     this.initPointerEvents();
     window.addEventListener('resize', this.onResize);
-
-    // Subtle celebratory welcome starburst right at the crown after 0.6s
-    window.setTimeout(() => {
-      this.triggerEffectAt(new THREE.Vector3(0, 8.8, 1.2), false);
-    }, 650);
 
     this.animate();
   }
@@ -177,9 +162,10 @@ class ChristmasApp {
     this.camera.updateProjectionMatrix();
 
     if (initial) {
-      // Portrait tablets need slightly more distance so the wide lower boughs & gifts breathe comfortably
-      const dist = aspect < 0.85 ? 20.5 : aspect < 1.15 ? 17.6 : 15.8;
-      this.camera.position.set(0, 6.2, dist);
+      // Generous full-silhouette framing (~58% viewport height) so crown star, aurora, gifts & HUD all breathe gracefully
+      const dist = aspect < 0.85 ? 30.5 : aspect < 1.15 ? 26.5 : 24.5;
+      const camY = aspect < 0.85 ? 7.2 : 6.8;
+      this.camera.position.set(0, camY, dist);
     }
   }
 
@@ -199,7 +185,6 @@ class ChristmasApp {
     this.iconVolOn = document.getElementById('icon-vol-on')!;
     this.iconVolOff = document.getElementById('icon-vol-off')!;
 
-    // Scene switcher clicks
     this.sceneButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.dataset.mode as SceneMode;
@@ -207,7 +192,6 @@ class ChristmasApp {
       });
     });
 
-    // Music player controls
     this.btnPlay.addEventListener('click', () => {
       if (this.music.getIsPlaying()) {
         this.userManuallyPaused = true;
@@ -238,7 +222,6 @@ class ChristmasApp {
       this.music.toggleMute();
     });
 
-    // Zen / pure art-frame mode toggle
     const btnZen = document.getElementById('btn-zen')!;
     const eyeOpen = document.getElementById('icon-eye-open')!;
     const eyeClosed = document.getElementById('icon-eye-closed')!;
@@ -272,7 +255,6 @@ class ChristmasApp {
       btn.setAttribute('aria-selected', String(active));
     });
 
-    // Add a delicate atmospheric shimmer ripple from the star crown on mode switch
     if (!immediate) {
       this.ripples.unshift({
         origin: [0, 9.6, 0],
@@ -317,7 +299,6 @@ class ChristmasApp {
       const dist = Math.hypot(dx, dy);
       const dtMs = performance.now() - this.pointerDownPos.time;
 
-      // Distinguish crisp tap/click from rotation drag
       if (dist < 14 && dtMs < 420) {
         this.markInteracted();
         this.handleCanvasTap(e.clientX, e.clientY);
@@ -333,7 +314,6 @@ class ChristmasApp {
     if (!this.hasInteracted) {
       this.hasInteracted = true;
       this.gestureHint.classList.add('fade-out');
-      // Gently start festive background music on first touch if not manually paused
       if (!this.music.getIsPlaying() && !this.userManuallyPaused) {
         this.music.start();
       }
@@ -347,14 +327,12 @@ class ChristmasApp {
 
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
 
-    // 1. Check direct intersection with the Christmas Tree cone proxy
     const hits = this.raycaster.intersectObject(this.tree.hitMesh, false);
     let targetPoint: THREE.Vector3;
 
     if (hits.length > 0) {
       targetPoint = hits[0].point.clone();
     } else {
-      // 2. Otherwise intersect a camera-facing plane through the tree center
       const camDir = new THREE.Vector3();
       this.camera.getWorldDirection(camDir);
       const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(
@@ -366,7 +344,6 @@ class ChristmasApp {
       if (!intersected) {
         targetPoint.set(0, 5.5, 0);
       }
-      // Keep firework nicely within scenic bounds
       targetPoint.y = THREE.MathUtils.clamp(targetPoint.y, 1.0, 12.2);
       const xzLen = Math.hypot(targetPoint.x, targetPoint.z);
       if (xzLen > 7.5) {
@@ -381,7 +358,6 @@ class ChristmasApp {
   private triggerEffectAt(point: THREE.Vector3, playSound: boolean): void {
     const hueShift = this.interactionSystem.spawnBurst(point, this.elapsed, this.camera.position);
 
-    // Register 3D shockwave ripple across the particle Christmas tree
     this.ripples.unshift({
       origin: [point.x, point.y, point.z],
       startTime: this.elapsed,
@@ -437,11 +413,9 @@ class ChristmasApp {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     this.elapsed += dt;
 
-    // 1. Smoothly interpolate theme parameters for velvety 1.3s scene transitions
     const lerpAlpha = 1 - Math.exp(-dt * 2.6);
     lerpTheme(this.liveTheme, this.targetTheme, lerpAlpha);
 
-    // Sync fog, exposure & bloom dynamically
     if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.copy(this.liveTheme.fogColor);
       this.scene.fog.density = this.liveTheme.fogDensity;
@@ -451,11 +425,9 @@ class ChristmasApp {
     this.bloomPass.radius = this.liveTheme.bloomRadius;
     this.bloomPass.threshold = this.liveTheme.bloomThreshold;
 
-    // 2. Sample audio metrics & update live HUD spectrum visualizer
     const audio = this.music.sampleMetrics(this.elapsed);
     this.updateVisualizer(audio.bins, this.music.getIsPlaying(), this.music.getIsMuted());
 
-    // 3. Update OrbitControls & all GPU particle systems
     this.controls.update();
     this.skySystem.update(this.elapsed, dt, this.liveTheme, audio.energy);
     this.tree.update(this.elapsed, this.liveTheme, audio, this.ripples);
@@ -463,10 +435,8 @@ class ChristmasApp {
     this.weatherSystem.update(this.elapsed, this.liveTheme);
     this.interactionSystem.update(this.elapsed, this.camera.position);
 
-    // 4. Render with HDR Bloom
     this.composer.render();
   };
 }
 
-// Boot once DOM is ready
 new ChristmasApp();

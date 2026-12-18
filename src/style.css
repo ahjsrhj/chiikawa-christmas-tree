@@ -1,5 +1,5 @@
 :root {
-  --glass-bg: rgba(10, 18, 38, 0.46);
+  --glass-bg: rgba(10, 18, 38, 0.52);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-highlight: rgba(255, 224, 148, 0.22);
   --text-primary: rgba(255, 251, 242, 0.96);
@@ -12,7 +12,7 @@
 }
 
 #app[data-theme='sunny'] {
-  --glass-bg: rgba(16, 42, 74, 0.34);
+  --glass-bg: rgba(16, 42, 74, 0.36);
   --glass-border: rgba(255, 255, 255, 0.34);
   --glass-highlight: rgba(255, 232, 168, 0.35);
   --text-primary: rgba(255, 253, 248, 0.98);
@@ -25,7 +25,7 @@
 }
 
 #app[data-theme='snow'] {
-  --glass-bg: rgba(18, 36, 62, 0.44);
+  --glass-bg: rgba(18, 36, 62, 0.46);
   --glass-border: rgba(208, 238, 255, 0.26);
   --pill-active-bg: linear-gradient(135deg, rgba(140, 228, 255, 0.36), rgba(255, 224, 150, 0.22));
   --pill-active-border: rgba(186, 240, 255, 0.6);
@@ -193,13 +193,13 @@ body,
   transform: translateX(-50%);
   padding: 7px 18px;
   border-radius: 999px;
-  background: rgba(8, 14, 30, 0.36);
+  background: rgba(8, 14, 30, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   font-size: 12.5px;
   letter-spacing: 0.08em;
-  color: rgba(255, 248, 232, 0.86);
+  color: rgba(255, 248, 232, 0.88);
   display: flex;
   align-items: center;
   gap: 8px;

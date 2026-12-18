@@ -20,7 +20,7 @@ export class SkySystem {
 
   constructor(initialTheme: SceneTheme) {
     // 1. Custom Sky Dome (Atmosphere + Aurora Borealis + Winter Sun + Moon)
-    const skyGeo = new THREE.SphereGeometry(95, 48, 32);
+    const skyGeo = new THREE.SphereGeometry(110, 48, 32);
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       depthWrite: false,
@@ -87,44 +87,39 @@ export class SkySystem {
 
         vec3 computeAurora(vec3 dir, float time) {
           if (dir.y < 0.02) return vec3(0.0);
-          // Project onto upper sky dome plane
-          vec2 uv = dir.xz / (dir.y + 0.32);
+          vec2 uv = dir.xz / (dir.y + 0.34);
 
-          // Flowing ribbon waves
-          float wave1 = sin(uv.x * 1.35 + time * 0.22 + fbm(uv * 0.8 + time * 0.08) * 3.2);
-          float dy1 = uv.y * 0.85 + 0.65 - wave1 * 0.52;
-          float band1 = exp(-(dy1 * dy1) * 4.5);
+          float wave1 = sin(uv.x * 1.35 + time * 0.22 + fbm(uv * 0.8 + time * 0.08) * 3.0);
+          float dy1 = uv.y * 0.85 + 0.65 - wave1 * 0.50;
+          float band1 = exp(-(dy1 * dy1) * 4.8);
 
-          float wave2 = cos(uv.x * 1.85 - time * 0.17 + fbm(uv * 1.1 - time * 0.06) * 2.6);
-          float dy2 = uv.y * 0.72 - 0.15 - wave2 * 0.45;
-          float band2 = exp(-(dy2 * dy2) * 5.2);
+          float wave2 = cos(uv.x * 1.85 - time * 0.17 + fbm(uv * 1.1 - time * 0.06) * 2.5);
+          float dy2 = uv.y * 0.72 - 0.15 - wave2 * 0.44;
+          float band2 = exp(-(dy2 * dy2) * 5.4);
 
-          // Vertical curtain striations
           float rays1 = fbm(vec2(uv.x * 5.5 + time * 0.16, uv.y * 1.2 - time * 0.05));
           float rays2 = fbm(vec2(uv.x * 7.2 - time * 0.12, uv.y * 1.5 + time * 0.04));
 
-          float curtain1 = band1 * smoothstep(0.28, 0.88, rays1);
-          float curtain2 = band2 * smoothstep(0.32, 0.85, rays2);
+          float curtain1 = band1 * smoothstep(0.32, 0.88, rays1);
+          float curtain2 = band2 * smoothstep(0.35, 0.86, rays2);
 
-          // Height fade (strongest between y = 0.14 and 0.65)
-          float elevMask = smoothstep(0.04, 0.22, dir.y) * smoothstep(0.92, 0.35, dir.y);
+          float elevMask = smoothstep(0.06, 0.24, dir.y) * smoothstep(0.90, 0.34, dir.y);
 
-          vec3 colEmerald = vec3(0.10, 0.95, 0.68);
-          vec3 colCyan    = vec3(0.18, 0.78, 1.00);
-          vec3 colViolet  = vec3(0.62, 0.24, 0.96);
+          vec3 colEmerald = vec3(0.08, 0.82, 0.58);
+          vec3 colCyan    = vec3(0.14, 0.66, 0.92);
+          vec3 colViolet  = vec3(0.54, 0.22, 0.88);
 
           vec3 c1 = mix(colEmerald, colCyan, smoothstep(0.15, 0.55, dir.y));
           vec3 c2 = mix(colCyan, colViolet, smoothstep(0.18, 0.60, dir.y));
 
-          float pulse = 1.0 + uAudioEnergy * 0.28;
-          return (c1 * curtain1 * 0.65 + c2 * curtain2 * 0.55) * elevMask * pulse;
+          float pulse = 1.0 + uAudioEnergy * 0.22;
+          return (c1 * curtain1 * 0.56 + c2 * curtain2 * 0.46) * elevMask * pulse;
         }
 
         void main() {
           vec3 dir = normalize(vWorldDir);
           float y = dir.y;
 
-          // Rich vertical sky gradient
           vec3 col;
           if (y < 0.0) {
             col = mix(uHorizon, uGround, smoothstep(0.0, -0.35, y));
@@ -133,48 +128,40 @@ export class SkySystem {
             col = mix(lower, uTop, smoothstep(0.20, 0.78, y));
           }
 
-          // Subtle milky way / snowy horizon mist band
           float horizonBand = exp(-abs(y - 0.02) * 11.0);
-          col += uHorizon * horizonBand * 0.12;
+          col += uHorizon * horizonBand * 0.10;
 
-          // Aurora Borealis
           if (uAuroraStrength > 0.005) {
-            col += computeAurora(dir, uTime) * uAuroraStrength * 0.82;
+            col += computeAurora(dir, uTime) * uAuroraStrength * 0.55;
           }
 
-          // Winter Sun + Warm Crepuscular Glow (Sunny mode)
           if (uSunStrength > 0.005) {
             vec3 sunDir = normalize(uSunDir);
             float cosTheta = max(dot(dir, sunDir), 0.0);
 
-            // Wide warm atmospheric scattering around sun
-            float mie = pow(cosTheta, 5.0) * 0.42 + pow(cosTheta, 28.0) * 0.65;
-            // Crisp glowing solar disc
-            float disc = smoothstep(0.9965, 0.9992, cosTheta) * 2.2;
+            float mie = pow(cosTheta, 5.0) * 0.32 + pow(cosTheta, 28.0) * 0.45;
+            float disc = smoothstep(0.9968, 0.9992, cosTheta) * 1.4;
 
-            // Animated subtle sunbeams radiating from sun
             vec3 upRef = vec3(0.0, 1.0, 0.0);
             vec3 sunRight = normalize(cross(upRef, sunDir));
             vec3 sunUp = cross(sunDir, sunRight);
             float ang = atan(dot(dir, sunUp), dot(dir, sunRight));
             float rays = 0.5 + 0.5 * sin(ang * 10.0 + uTime * 0.25) * cos(ang * 6.0 - uTime * 0.18);
-            float rayHalo = pow(cosTheta, 10.0) * rays * 0.28;
+            float rayHalo = pow(cosTheta, 10.0) * rays * 0.20;
 
-            // Soft sunlit winter cirrus clouds
             if (y > 0.04) {
               vec2 cloudUv = dir.xz / (y + 0.25) * 0.45 + vec2(uTime * 0.008, -uTime * 0.004);
-              float cloud = smoothstep(0.52, 0.85, fbm(cloudUv * 2.2)) * smoothstep(0.04, 0.22, y) * smoothstep(0.85, 0.25, y);
-              col = mix(col, mix(vec3(1.0, 0.97, 0.92), uSunColor, 0.35), cloud * 0.32 * uSunStrength);
+              float cloud = smoothstep(0.54, 0.86, fbm(cloudUv * 2.2)) * smoothstep(0.04, 0.22, y) * smoothstep(0.85, 0.25, y);
+              col = mix(col, mix(vec3(0.98, 0.95, 0.90), uSunColor, 0.30), cloud * 0.28 * uSunStrength);
             }
 
             col += uSunColor * (mie + disc + rayHalo) * uSunStrength;
           }
 
-          // Subtle soft moon glow in Night mode
           if (uAuroraStrength > 0.2) {
             vec3 moonDir = normalize(vec3(-0.55, 0.46, -0.70));
             float mDot = max(dot(dir, moonDir), 0.0);
-            float moonHalo = pow(mDot, 22.0) * 0.22 + smoothstep(0.9985, 0.9996, mDot) * 1.1;
+            float moonHalo = pow(mDot, 24.0) * 0.16 + smoothstep(0.9986, 0.9996, mDot) * 0.85;
             col += vec3(0.84, 0.92, 1.0) * moonHalo * uAuroraStrength;
           }
 
@@ -182,11 +169,10 @@ export class SkySystem {
         }
       `
     });
-    const skyMesh = new THREE.Mesh(skyGeo, this.skyMat);
-    this.group.add(skyMesh);
+    this.group.add(new THREE.Mesh(skyGeo, this.skyMat));
 
-    // 2. Deep-Space Twinkling Starfield (~3,200 stars)
-    const starCount = 3200;
+    // 2. Deep-Space Twinkling Starfield (~3,000 crisp pinpoint stars)
+    const starCount = 3000;
     const positions = new Float32Array(starCount * 3);
     const colors = new Float32Array(starCount * 3);
     const sizes = new Float32Array(starCount);
@@ -204,9 +190,8 @@ export class SkySystem {
       const u = Math.random();
       const v = Math.random();
       const theta = u * Math.PI * 2;
-      // Bias slightly upward so stars fill the sky dome nicely above horizon
       const phi = Math.acos(0.02 + v * 0.98);
-      const r = 72 + Math.random() * 14;
+      const r = 82 + Math.random() * 14;
 
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.cos(phi) - 2.0;
@@ -217,8 +202,8 @@ export class SkySystem {
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
 
-      const bright = Math.random() > 0.92;
-      sizes[i] = bright ? 2.6 + Math.random() * 2.8 : 0.8 + Math.random() * 1.6;
+      const bright = Math.random() > 0.93;
+      sizes[i] = bright ? 2.2 + Math.random() * 2.0 : 0.7 + Math.random() * 1.3;
       phases[i] = Math.random() * Math.PI * 2;
     }
 
@@ -251,10 +236,10 @@ export class SkySystem {
 
         void main() {
           vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-          float twinkle = 0.55 + 0.45 * sin(uTime * (1.8 + fract(aPhase) * 2.5) + aPhase * 6.28);
+          float twinkle = 0.55 + 0.45 * sin(uTime * (1.8 + fract(aPhase) * 2.4) + aPhase * 6.28);
           vColor = aColor;
           vAlpha = twinkle * uStrength;
-          gl_PointSize = aSize * uPixelRatio * (90.0 / max(-mvPos.z, 1.0)) * (0.75 + 0.35 * twinkle);
+          gl_PointSize = aSize * uPixelRatio * (56.0 / max(-mvPos.z, 1.0)) * (0.78 + 0.30 * twinkle);
           gl_Position = projectionMatrix * mvPos;
         }
       `,
@@ -267,20 +252,19 @@ export class SkySystem {
           vec2 uv = gl_PointCoord - 0.5;
           float d = length(uv);
           if (d > 0.5) discard;
-          // Crisp star core + subtle 4-point cross sparkle
-          float core = exp(-d * d * 26.0);
-          float crossRay = exp(-abs(uv.x) * 24.0) * exp(-abs(uv.y) * 5.0)
-                         + exp(-abs(uv.y) * 24.0) * exp(-abs(uv.x) * 5.0);
-          float glow = core + crossRay * 0.32;
-          gl_FragColor = vec4(vColor * (1.1 + core * 0.6), glow * vAlpha);
+          float edge = smoothstep(0.5, 0.34, d);
+          float core = exp(-d * d * 32.0);
+          float crossRay = exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 6.0)
+                         + exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 6.0);
+          float glow = (core + crossRay * 0.24) * edge;
+          gl_FragColor = vec4(vColor * (0.85 + core * 0.35), glow * vAlpha * 0.85);
         }
       `
     });
 
-    const stars = new THREE.Points(starGeo, this.starMat);
-    this.group.add(stars);
+    this.group.add(new THREE.Points(starGeo, this.starMat));
 
-    // 3. Shooting Stars Pool (3 periodic meteors in Night sky)
+    // 3. Shooting Stars Pool
     for (let i = 0; i < 3; i++) {
       this.shootingStars.push(this.createShootingStar(2.5 + i * 3.8));
     }
@@ -323,7 +307,7 @@ export class SkySystem {
         void main() {
           float fade = pow(max(0.0, 1.0 - vProgress), 2.2);
           vec3 col = mix(uColorHead, uColorTail, vProgress);
-          gl_FragColor = vec4(col * 1.7, fade * uOpacity);
+          gl_FragColor = vec4(col * 1.25, fade * uOpacity);
         }
       `
     });
@@ -346,11 +330,10 @@ export class SkySystem {
 
   private spawnShootingStar(s: ShootingStar): void {
     const angle = Math.random() * Math.PI * 2;
-    const radius = 58 + Math.random() * 14;
-    const height = 26 + Math.random() * 24;
+    const radius = 64 + Math.random() * 14;
+    const height = 28 + Math.random() * 24;
     s.startPos.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
 
-    // Tangential downward streak across the sky
     const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle));
     if (Math.random() > 0.5) tangent.negate();
     s.velocity
@@ -378,7 +361,6 @@ export class SkySystem {
     this.starMat.uniforms.uTime.value = elapsed;
     this.starMat.uniforms.uStrength.value = theme.starsStrength;
 
-    // Update shooting stars
     const allowMeteors = theme.starsStrength > 0.35;
     for (const s of this.shootingStars) {
       if (!s.active) {
@@ -402,7 +384,7 @@ export class SkySystem {
 
       const t = s.age / s.lifetime;
       const env = Math.sin(t * Math.PI);
-      s.material.uniforms.uOpacity.value = env * theme.starsStrength * 0.95;
+      s.material.uniforms.uOpacity.value = env * theme.starsStrength * 0.85;
 
       const posAttr = s.line.geometry.getAttribute('position') as THREE.BufferAttribute;
       const count = posAttr.count;
