@@ -1,23 +1,169 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#050a1a" />
     <meta
-      name="description"
-      content="Chiikawa 圣诞奇遇夜：一棵可以旋转、点亮与许愿的 3D 梦幻圣诞树。"
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>Chiikawa 圣诞奇遇夜 · Merry Christmas</title>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#040814" />
+    <title>星愿圣诞 · Luminous Particle Christmas Tree</title>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>
-      <div style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#050b1d;color:#fff4d7;font-family:system-ui,sans-serif;text-align:center">
-        请启用 JavaScript 以进入 Chiikawa 圣诞奇遇夜。
+    <div id="app" data-theme="night">
+      <div id="canvas-container" aria-label="3D 粒子圣诞树画布"></div>
+
+      <!-- Subtle Top Header -->
+      <header class="hud-top">
+        <div class="brand-badge">
+          <div class="brand-emblem" aria-hidden="true">✦</div>
+          <div class="brand-text">
+            <h1 class="brand-title">MERRY CHRISTMAS</h1>
+            <p class="brand-sub">
+              <span>星愿圣诞</span>
+              <span class="dot">·</span>
+              <span id="scene-badge-label">极光星夜</span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          id="btn-zen"
+          class="icon-pill"
+          type="button"
+          title="纯净画框模式"
+          aria-label="切换纯净画框模式"
+        >
+          <svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg id="icon-eye-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+            <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+            <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+            <path d="m2 2 20 20" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Soft interaction hint (auto-fades after first drag/tap) -->
+      <div id="gesture-hint" class="gesture-hint" aria-hidden="true">
+        <span>拖动旋转圣诞树</span>
+        <span class="sep">·</span>
+        <span>轻触绽放星光烟花</span>
       </div>
-    </noscript>
-    <script type="module" src="/src/main.tsx"></script>
+
+      <!-- Bottom Tablet Dock: Scene Switcher + Music Display -->
+      <footer class="hud-bottom">
+        <!-- 3-Mode Atmospheric Scene Switcher -->
+        <nav class="scene-switcher" role="tablist" aria-label="场景氛围切换">
+          <div class="scene-slider" id="scene-slider"></div>
+
+          <button
+            class="scene-btn"
+            type="button"
+            role="tab"
+            data-mode="sunny"
+            aria-selected="false"
+          >
+            <svg class="scene-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+            </svg>
+            <span>晴天</span>
+          </button>
+
+          <button
+            class="scene-btn"
+            type="button"
+            role="tab"
+            data-mode="snow"
+            aria-selected="false"
+          >
+            <svg class="scene-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07 19.07 4.93" />
+              <path d="m10 4 2 2 2-2M10 20l2-2 2 2M4 10l2 2-2 2M20 10l-2 2 2 2" />
+            </svg>
+            <span>下雪</span>
+          </button>
+
+          <button
+            class="scene-btn active"
+            type="button"
+            role="tab"
+            data-mode="night"
+            aria-selected="true"
+          >
+            <svg class="scene-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              <path d="M19 3v4M21 5h-4" />
+            </svg>
+            <span>黑夜</span>
+          </button>
+        </nav>
+
+        <!-- Background Music Display & Controls -->
+        <section class="music-card" aria-label="圣诞背景音乐播放器">
+          <div class="music-disc" id="music-disc" aria-hidden="true">
+            <div class="music-disc-inner">❄</div>
+          </div>
+
+          <div class="music-meta">
+            <div class="music-title-row">
+              <span class="music-title" id="music-title">We Wish You a Merry Christmas</span>
+            </div>
+            <div class="music-sub-row">
+              <span class="music-subtitle" id="music-subtitle">祝你圣诞快乐 · 八音盒幻想曲</span>
+              <div class="music-visualizer" id="music-visualizer" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="music-controls">
+            <button id="btn-prev" class="ctrl-btn" type="button" aria-label="上一首" title="上一首">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+              </svg>
+            </button>
+
+            <button id="btn-play" class="ctrl-btn play-btn pulse-hint" type="button" aria-label="播放或暂停音乐" title="播放 / 暂停">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" />
+              </svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                <rect x="14" y="5" width="4" height="14" rx="1.2" />
+              </svg>
+            </button>
+
+            <button id="btn-next" class="ctrl-btn" type="button" aria-label="下一首" title="下一首">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+              </svg>
+            </button>
+
+            <button id="btn-mute" class="ctrl-btn" type="button" aria-label="静音切换" title="静音 / 取消静音">
+              <svg id="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg id="icon-vol-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

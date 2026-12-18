@@ -1,13 +1,20 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   base: './',
-  plugins: [react()],
-  build: {
-    target: 'es2022',
-    cssCodeSplit: true,
-    sourcemap: false,
-    chunkSizeWarningLimit: 1600,
+  server: {
+    host: true,
+    port: 5173
   },
-})
+  build: {
+    target: 'es2020',
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three']
+        }
+      }
+    }
+  }
+});

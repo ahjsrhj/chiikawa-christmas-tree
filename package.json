@@ -1,33 +1,19 @@
 {
-  "name": "chiikawa-christmas-tree",
+  "name": "luminous-christmas-tree",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "An interactive 3D Chiikawa-inspired winter wonderland Christmas tree.",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc -b",
-    "test:e2e": "playwright test"
+    "dev": "vite --host",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
-    "@react-three/postprocessing": "^3.2.2",
-    "postprocessing": "^6.39.6",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.170.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
-    "@types/node": "^24.10.0",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^5.9.3",
-    "vite": "^8.4.4"
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
   }
 }

@@ -1,0 +1,529 @@
+:root {
+  --glass-bg: rgba(10, 18, 38, 0.46);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 224, 148, 0.22);
+  --text-primary: rgba(255, 251, 242, 0.96);
+  --text-secondary: rgba(214, 228, 252, 0.76);
+  --accent-gold: #ffd470;
+  --accent-glow: rgba(255, 212, 112, 0.45);
+  --pill-active-bg: linear-gradient(135deg, rgba(255, 216, 118, 0.34), rgba(114, 212, 255, 0.24));
+  --pill-active-border: rgba(255, 226, 152, 0.55);
+  --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.36);
+}
+
+#app[data-theme='sunny'] {
+  --glass-bg: rgba(16, 42, 74, 0.34);
+  --glass-border: rgba(255, 255, 255, 0.34);
+  --glass-highlight: rgba(255, 232, 168, 0.35);
+  --text-primary: rgba(255, 253, 248, 0.98);
+  --text-secondary: rgba(242, 247, 255, 0.86);
+  --accent-gold: #ffe082;
+  --accent-glow: rgba(255, 224, 130, 0.55);
+  --pill-active-bg: linear-gradient(135deg, rgba(255, 214, 112, 0.46), rgba(255, 160, 92, 0.34));
+  --pill-active-border: rgba(255, 238, 184, 0.72);
+  --shadow-soft: 0 10px 32px rgba(15, 36, 66, 0.26);
+}
+
+#app[data-theme='snow'] {
+  --glass-bg: rgba(18, 36, 62, 0.44);
+  --glass-border: rgba(208, 238, 255, 0.26);
+  --pill-active-bg: linear-gradient(135deg, rgba(140, 228, 255, 0.36), rgba(255, 224, 150, 0.22));
+  --pill-active-border: rgba(186, 240, 255, 0.6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #040814;
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  color: var(--text-primary);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== Top Header ==================== */
+.hud-top {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  right: max(22px, env(safe-area-inset-right));
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: var(--shadow-soft);
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.brand-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--accent-gold);
+  background: radial-gradient(circle, rgba(255, 224, 138, 0.28), rgba(255, 212, 112, 0.04));
+  border: 1px solid rgba(255, 224, 140, 0.42);
+  text-shadow: 0 0 12px var(--accent-glow);
+  animation: emblemPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes emblemPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.brand-title {
+  font-family: 'Georgia', 'Times New Roman', 'Songti SC', serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--text-primary);
+  text-shadow: 0 1px 12px rgba(255, 218, 128, 0.28);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brand-sub .dot {
+  color: var(--accent-gold);
+}
+
+.icon-pill {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.2s ease, background 0.3s ease, opacity 0.35s ease;
+}
+
+.icon-pill svg {
+  width: 20px;
+  height: 20px;
+}
+
+.icon-pill:hover {
+  transform: scale(1.06);
+}
+
+.icon-pill:active {
+  transform: scale(0.94);
+}
+
+/* ==================== Gesture Hint ==================== */
+.gesture-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 84px);
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(8, 14, 30, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 248, 232, 0.86);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 15;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.gesture-hint .sep {
+  color: var(--accent-gold);
+}
+
+.gesture-hint.fade-out {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+/* ==================== Bottom Tablet Dock ==================== */
+.hud-bottom {
+  position: fixed;
+  left: max(22px, env(safe-area-inset-left));
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 20;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+/* 3-Mode Scene Switcher */
+.scene-switcher {
+  pointer-events: auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--shadow-soft);
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.scene-slider {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 3);
+  height: calc(100% - 10px);
+  border-radius: 999px;
+  background: var(--pill-active-bg);
+  border: 1px solid var(--pill-active-border);
+  box-shadow: 0 0 18px rgba(255, 214, 118, 0.22);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease, border-color 0.5s ease;
+  pointer-events: none;
+}
+
+.scene-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding: 11px 20px;
+  min-width: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: color 0.3s ease, transform 0.18s ease;
+}
+
+.scene-btn:active {
+  transform: scale(0.95);
+}
+
+.scene-btn.active {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-shadow: 0 0 12px rgba(255, 232, 164, 0.45);
+}
+
+.scene-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+/* ==================== Music Player Pill ==================== */
+.music-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 10px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--shadow-soft);
+  max-width: 440px;
+  transition: background 0.6s ease, border-color 0.6s ease;
+}
+
+.music-disc {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 214, 118, 0.38),
+    rgba(110, 215, 255, 0.35),
+    rgba(255, 134, 192, 0.35),
+    rgba(255, 214, 118, 0.38)
+  );
+  border: 1px solid rgba(255, 232, 170, 0.48);
+  box-shadow: 0 0 16px rgba(255, 212, 112, 0.25);
+  animation: discSpin 9s linear infinite;
+  animation-play-state: paused;
+}
+
+.music-disc.playing {
+  animation-play-state: running;
+}
+
+.music-disc-inner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(8, 16, 34, 0.72);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--accent-gold);
+}
+
+@keyframes discSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.music-meta {
+  min-width: 148px;
+  max-width: 200px;
+  overflow: hidden;
+}
+
+.music-title-row {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.music-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.music-sub-row {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.music-subtitle {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-visualizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.music-visualizer span {
+  display: block;
+  width: 2.5px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to top, #ffd470, #7be3ff);
+  transition: height 0.08s ease;
+}
+
+.music-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ctrl-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.22s ease, transform 0.16s ease, box-shadow 0.25s ease;
+}
+
+.ctrl-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.9);
+}
+
+.ctrl-btn.play-btn {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, rgba(255, 214, 114, 0.34), rgba(255, 134, 186, 0.26));
+  border-color: rgba(255, 224, 152, 0.56);
+  box-shadow: 0 0 18px rgba(255, 212, 112, 0.28);
+}
+
+.ctrl-btn.play-btn.pulse-hint {
+  animation: playPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes playPulse {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(255, 212, 112, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(255, 212, 112, 0.72);
+  }
+}
+
+/* ==================== Pure Showcase (Zen) Mode ==================== */
+#app.zen-mode .brand-badge,
+#app.zen-mode .hud-bottom,
+#app.zen-mode .gesture-hint {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+
+#app.zen-mode .icon-pill {
+  opacity: 0.42;
+}
+
+#app.zen-mode .icon-pill:hover {
+  opacity: 1;
+}
+
+/* ==================== Tablet Portrait & Narrow Screens ==================== */
+@media (max-width: 860px) {
+  .hud-bottom {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gesture-hint {
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 148px);
+  }
+
+  .music-card {
+    width: min(94vw, 420px);
+    justify-content: space-between;
+  }
+
+  .music-meta {
+    flex: 1;
+    max-width: none;
+  }
+
+  .scene-btn {
+    min-width: 88px;
+    padding: 10px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-badge {
+    padding: 8px 14px 8px 10px;
+  }
+
+  .brand-title {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+  }
+
+  .scene-btn {
+    min-width: 78px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+}
