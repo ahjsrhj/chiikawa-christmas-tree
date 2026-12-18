@@ -36,4 +36,3 @@ npm run preview
 推送到 `main` 分支会触发 `.github/workflows/deploy.yml`，自动构建并部署到 GitHub Pages：
 
 - https://ahjsrhj.github.io/chiikawa-christmas-tree/
-- http://imrhj.cn/chiikawa-christmas-tree/
